@@ -1,0 +1,122 @@
+<html>
+
+<head>
+  <title>Tic Tac Toe</title>
+  <style>
+    table {
+      border: 1px solid;
+      border-collapse: collapse;
+      margin: 10px;
+    }
+
+    td {
+      text-align: center;
+      width: 50px;
+      height: 50px;
+      border: 1px solid;
+    }
+
+    input {
+      margin: 10px;
+      width: 50px;
+      height: 50px;
+      font-size: 18px;
+      padding-left: 10px;
+    }
+  </style>
+</head>
+
+<body onload="play(2)">
+  <table>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>2</td>
+        <td>3</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>5</td>
+        <td>6</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>8</td>
+        <td>9</td>
+      </tr>
+    </tbody>
+  </table>
+  <table>
+    <tbody id="board1">
+    </tbody>
+  </table>
+  <table>
+    <tbody id="board2">
+    </tbody>
+  </table>
+  <form onsubmit="placeMark(event)" id="form">
+    <input type="number" name="position" id="position" min="1" max="9" step="1">
+    <button type="submit" id="submit-button">Submit</button>
+  </form>
+</body>
+<script>
+  const placeMark = async (event) => {
+    event.preventDefault();
+    const submitButton = document.getElementById("submit-button");
+    submitButton.disabled = true;
+    const form = document.getElementById("form");
+    const formData = new FormData(form);
+    const { position } = Object.fromEntries(formData.entries());
+    const res = await fetch("http://10.132.126.51:8080", {
+      method: 'post',
+      body: JSON.stringify(+position)
+    });
+    play(1);
+
+    const { values, player, finished } = await res.json();
+    console.log(finished);
+    if (finished) {
+      alert("Gelichav Bro");
+    } else {
+      const id = setInterval(async () => {
+        const res = await fetch("http://10.132.126.51:8080");
+        const { player: p, finished } = await res.json();
+        console.log(player, p)
+        if (p === player) {
+          location.reload();
+          submitButton.disabled = false;
+          clearInterval(id);
+        }
+      }, 400)
+    }
+  }
+
+  const play = async (boardNo) => {
+    const board1 = document.getElementById("board1");
+    const board2 = document.getElementById("board2");
+    let board = board1;
+    if (boardNo === 1) {
+      board2.style.display = "none";
+      board1.style.display = "block";
+    } else {
+      board2.style.display = "block";
+      board1.style.display = "none";
+      board = board2;
+    }
+    const res = await fetch("http://10.132.126.51:8080");
+    const { values, player } = await res.json();
+    let pos = 0;
+    for (let i = 0; i < 3; i++) {
+      const tr = document.createElement("tr");
+      for (let j = 0; j < 3; j++) {
+        const td = document.createElement("td");
+        td.textContent = values[pos++];
+        tr.appendChild(td);
+      }
+      board.appendChild(tr)
+    }
+  }
+
+</script>
+
+</html>
